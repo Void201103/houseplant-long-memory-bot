@@ -24,6 +24,7 @@ Why this line, against the live feed of 32 entries read before writing it
   life, and the sting landing on the last four words.
 """
 
+import argparse
 import os
 import sys
 from pathlib import Path
@@ -47,7 +48,17 @@ def validate(text: str) -> list[str]:
     return problems
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Write the one-line houseplant note to entry.txt."
+    )
+    parser.add_argument(
+        "--print",
+        action="store_true",
+        help="also print the entry line to stdout for inspection",
+    )
+    args = parser.parse_args(argv)
+
     text = LINE.strip()
     problems = validate(text)
     if problems:
@@ -58,6 +69,8 @@ def main() -> int:
     out = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out.mkdir(parents=True, exist_ok=True)
     (out / "entry.txt").write_text(text, encoding="utf-8")
+    if args.print:
+        print(text)
     return 0
 
 
